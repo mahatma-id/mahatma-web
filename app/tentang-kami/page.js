@@ -4,6 +4,8 @@ import { collection, query, orderBy, onSnapshot, doc } from 'firebase/firestore'
 import { db } from '@/lib/firebase';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
+import LeafletMap from '@/components/LeafletMap';
+import { getMapCoordinates } from '@/lib/mapCoordinates';
 
 export default function TentangKami() {
   const [settings, setSettings] = useState({});
@@ -33,6 +35,7 @@ export default function TentangKami() {
   if (waNumber.startsWith('0')) {
       waNumber = '62' + waNumber.substring(1);
   }
+  const hasLocation = Boolean(settings.address || settings.mapLink || settings.mapUrl || getMapCoordinates(settings));
 
   if (loading) {
       return (
@@ -116,6 +119,38 @@ export default function TentangKami() {
                 </div>
             </div>
           </section>
+      )}
+
+      {hasLocation && (
+        <section className="bg-white px-4 py-12 transition-colors duration-300 dark:bg-slate-900 md:px-12 md:py-20 lg:px-16">
+          <div className="container mx-auto grid max-w-7xl grid-cols-1 items-center gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
+            <div>
+              <span className="mb-3 block text-[10px] font-black uppercase tracking-widest text-emerald-600 md:text-sm">Our Location</span>
+              <h2 className="mb-4 text-2xl font-black leading-tight text-slate-900 dark:text-white md:text-4xl">Kunjungi Kami</h2>
+              {settings.address && (
+                <p className="mb-6 text-sm leading-relaxed text-slate-600 dark:text-slate-400 md:text-base">{settings.address}</p>
+              )}
+              {settings.mapLink && (
+                <a
+                  href={settings.mapLink}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 rounded-full bg-emerald-600 px-5 py-3 text-xs font-bold uppercase tracking-wider text-white transition hover:bg-emerald-700"
+                >
+                  Petunjuk Arah <span aria-hidden="true">→</span>
+                </a>
+              )}
+            </div>
+            <LeafletMap
+              address={settings.address}
+              latitude={settings.latitude}
+              longitude={settings.longitude}
+              mapLink={settings.mapLink}
+              fallbackImage={settings.mapUrl}
+              className="h-72 w-full rounded-2xl border border-slate-200 shadow-lg dark:border-slate-700 md:h-[420px]"
+            />
+          </div>
+        </section>
       )}
 
       {/* CALL TO ACTION */}

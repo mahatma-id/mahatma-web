@@ -7,6 +7,7 @@ import ThemeToggle from '@/components/ThemeToggle';
 import { useTheme } from 'next-themes';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
+import ContinuousMarquee from '@/components/ContinuousMarquee';
 import { getCategorySlug } from '@/lib/insight';
 
 export default function Home() {
@@ -19,9 +20,6 @@ export default function Home() {
   const [products, setProducts] = useState([]);
   const [partners, setPartners] = useState([]);
   const [teams, setTeams] = useState([]);
-  
-  // STATE BARU UNTUK CAROUSEL TEAM
-  const [currentTeamIndex, setCurrentTeamIndex] = useState(0);
   
   const [testimonials, setTestimonials] = useState([]);
   const [faqs, setFaqs] = useState([]);
@@ -76,29 +74,20 @@ export default function Home() {
       return () => clearInterval(interval);
   }, [sliders.length]);
 
-  // AUTO-SLIDE OUR TEAM (TIAP 5 DETIK)
-  useEffect(() => {
-    if (teams.length <= 4) return; // Slider hanya aktif jika jumlah tim lebih dari 4
-    const interval = setInterval(() => {
-        setCurrentTeamIndex(prev => (prev + 1) % teams.length);
-    }, 5000);
-    return () => clearInterval(interval);
-  }, [teams.length]);
-
   const rawPhone = settings.phone || "6285185639375";
   let waNumber = rawPhone.replace(/[^0-9]/g, '');
   if (waNumber.startsWith('0')) {
       waNumber = '62' + waNumber.substring(1);
   }
 
-  // LOGIKA MENAMPILKAN 4 TIM YANG BERGESER (CAROUSEL)
-  const displayedTeams = [];
-  if (teams.length > 0) {
-      const itemsToShow = Math.min(4, teams.length);
-      for (let i = 0; i < itemsToShow; i++) {
-          displayedTeams.push(teams[(currentTeamIndex + i) % teams.length]);
-      }
-  }
+  const marqueeTeams = teams.length > 0
+    ? Array.from({ length: Math.max(teams.length, 4) }, (_, index) => teams[index % teams.length])
+    : [];
+  const teamMarqueeDuration = `${Math.max(32, marqueeTeams.length * 8)}s`;
+  const marqueePartners = partners.length > 0
+    ? Array.from({ length: Math.max(partners.length, 4) }, (_, index) => partners[index % partners.length])
+    : [];
+  const partnerMarqueeDuration = `${Math.max(32, marqueePartners.length * 7)}s`;
 
   return (
     <div className="text-slate-800 dark:text-slate-200 bg-white dark:bg-slate-950 overflow-x-hidden selection:bg-emerald-500 selection:text-white relative transition-colors duration-300">
@@ -122,9 +111,9 @@ export default function Home() {
                             {slide.tagline && (<span className="text-yellow-400 font-bold tracking-widest uppercase text-sm md:text-lg mb-4 block drop-shadow-md">{slide.tagline}</span>)}
                             <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-6xl font-extrabold text-white leading-tight md:leading-[1.2] mb-4 md:mb-6 drop-shadow-xl">{slide.title || "Driving Change, Navigating Sustainable Future"}</h1>
                             {slide.subtitle && (<p className="text-sm sm:text-base md:text-xl text-gray-200 mb-8 md:mb-10 leading-relaxed font-light drop-shadow-md max-w-3xl px-2">{slide.subtitle}</p>)}
-                            <div className="flex flex-col sm:flex-row justify-center items-center gap-3 md:gap-4 w-full px-4">
-                                {(slide.btn1Text || slide.btnText) && (<a href={slide.btn1Link || slide.btnLink || '#'} className="w-full sm:w-auto px-8 py-3.5 md:px-10 md:py-4 bg-transparent border-2 border-white text-white font-bold rounded-full hover:bg-white hover:text-slate-900 transition-all duration-300 uppercase tracking-widest text-[10px] md:text-xs shadow-lg">{slide.btn1Text || slide.btnText}</a>)}
-                                {slide.btn2Text && (<a href={slide.btn2Link || '#'} className="w-full sm:w-auto px-8 py-3.5 md:px-10 md:py-4 bg-emerald-600 border-2 border-emerald-600 text-white font-bold rounded-full hover:bg-emerald-500 hover:border-emerald-500 hover:scale-105 transition-all duration-300 uppercase tracking-widest text-[10px] md:text-xs shadow-lg">{slide.btn2Text}</a>)}
+                            <div className="flex w-full flex-row flex-nowrap items-center justify-center gap-2 sm:gap-4">
+                                {(slide.btn1Text || slide.btnText) && (<a href={slide.btn1Link || slide.btnLink || '#'} className="flex min-h-12 min-w-0 flex-1 items-center justify-center rounded-full border-2 border-white bg-transparent px-1 py-2 text-center text-[9px] font-bold uppercase leading-tight tracking-[0.08em] text-white shadow-lg transition-all duration-300 hover:bg-white hover:text-slate-900 sm:flex-initial sm:px-8 sm:text-[10px] sm:tracking-widest md:px-10 md:py-4 md:text-xs">{slide.btn1Text || slide.btnText}</a>)}
+                                {slide.btn2Text && (<a href={slide.btn2Link || '#'} className="flex min-h-12 min-w-0 flex-1 items-center justify-center rounded-full border-2 border-emerald-600 bg-emerald-600 px-1 py-2 text-center text-[9px] font-bold uppercase leading-tight tracking-[0.08em] text-white shadow-lg transition-all duration-300 hover:scale-105 hover:border-emerald-500 hover:bg-emerald-500 sm:flex-initial sm:px-8 sm:text-[10px] sm:tracking-widest md:px-10 md:py-4 md:text-xs">{slide.btn2Text}</a>)}
                             </div>
                         </div>
                     </div>
@@ -136,37 +125,65 @@ export default function Home() {
         </div>
       </section>
 
+      {partners.length > 0 && (
+        <section id="mitra" className="border-b border-slate-100 bg-white px-4 py-10 transition-colors duration-300 dark:border-slate-800 dark:bg-slate-950 sm:px-6 md:px-12 md:py-14 lg:px-16">
+          <div className="container mx-auto max-w-7xl">
+            <div className="mb-6 text-center md:mb-8">
+              <span className="mb-2 block text-[10px] font-black uppercase tracking-widest text-emerald-600 md:text-xs">Our Partners</span>
+              <h2 className="text-xl font-black text-slate-900 dark:text-white md:text-2xl">Mitra yang Berkembang Bersama Kami</h2>
+            </div>
+            <ContinuousMarquee label="Logo mitra Mahatma Academy" duration={partnerMarqueeDuration} direction="right" pauseOnHover={false}>
+              {marqueePartners.map((partner, index) => (
+                <div key={`${partner.id}-${index}`} className="flex h-20 w-36 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition hover:border-emerald-300 hover:shadow-md dark:border-slate-800 dark:bg-slate-900 sm:h-24 sm:w-48">
+                  {partner.imgUrl ? (
+                    <img src={partner.imgUrl} alt={partner.name} title={partner.name} className="max-h-full max-w-full object-contain grayscale opacity-75 transition duration-300 hover:grayscale-0 hover:opacity-100" />
+                  ) : (
+                    <span title={partner.name} className="line-clamp-2 text-center text-xs font-bold text-slate-500 dark:text-slate-300">{partner.name}</span>
+                  )}
+                </div>
+              ))}
+            </ContinuousMarquee>
+            <div className="mt-5 text-center">
+              <Link href="/mitra-kerja" className="text-xs font-bold text-emerald-600 transition hover:text-emerald-700 dark:text-emerald-400">
+                Lihat Semua Mitra &rarr;
+              </Link>
+            </div>
+          </div>
+        </section>
+      )}
+
       {/* 2. OUR MISSION */}
-      <section className="py-12 md:py-24 bg-slate-50 dark:bg-slate-900 px-4 md:px-12 lg:px-16 border-b border-slate-100 dark:border-slate-800 transition-colors duration-300">
+      <section className="py-10 sm:py-12 md:py-24 bg-slate-50 dark:bg-slate-900 px-4 sm:px-6 md:px-12 lg:px-16 border-b border-slate-100 dark:border-slate-800 transition-colors duration-300">
         <div className="container mx-auto max-w-7xl">
-            <div className="flex flex-col lg:flex-row gap-12 lg:gap-16 items-center lg:items-stretch">
+            <div className="flex flex-col lg:flex-row gap-8 md:gap-12 lg:gap-16 items-center lg:items-stretch">
                 <div className="w-full lg:w-5/12">
                     {settings.missionImageUrl ? (
-                        <div className="relative w-full aspect-[4/5] md:aspect-square lg:aspect-[4/5] rounded-3xl overflow-hidden shadow-2xl group">
+                        <div className="relative w-full aspect-[16/10] lg:aspect-[4/5] rounded-2xl md:rounded-3xl overflow-hidden shadow-xl md:shadow-2xl group">
                             <img src={settings.missionImageUrl} alt="Our Mission" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
                             <div className="absolute inset-0 bg-gradient-to-t from-slate-900/50 to-transparent"></div>
                         </div>
-                    ) : (<div className="w-full aspect-[4/5] rounded-3xl bg-slate-200 dark:bg-slate-800 flex items-center justify-center text-slate-400">No Mission Image</div>)}
+                    ) : (<div className="w-full aspect-[16/10] lg:aspect-[4/5] rounded-2xl md:rounded-3xl bg-slate-200 dark:bg-slate-800 flex items-center justify-center text-slate-400">No Mission Image</div>)}
                 </div>
                 <div className="w-full lg:w-7/12 flex flex-col justify-center">
-                    <div className="text-left mb-8 md:mb-10">
+                    <div className="text-left mb-6 md:mb-10">
                         <span className="text-emerald-600 font-black tracking-widest uppercase text-[12px] md:text-sm mb-3 block">Our Mission</span>
-                        <h2 className="text-2xl md:text-3xl lg:text-4xl font-black text-slate-900 dark:text-white leading-tight">{settings.missionTitle || "Integrated Solution for Your Needs"}</h2>
+                        <h2 className="text-2xl sm:text-3xl lg:text-4xl font-black text-slate-900 dark:text-white leading-tight">{settings.missionTitle || "Integrated Solution for Your Needs"}</h2>
                         {settings.missionDesc && (
-                            <p className="text-slate-600 dark:text-slate-400 mt-4 text-sm md:text-base leading-relaxed font-light">{settings.missionDesc}</p>
+                            <p className="text-slate-600 dark:text-slate-400 mt-3 sm:mt-4 text-[13px] sm:text-sm md:text-base leading-relaxed font-light">{settings.missionDesc}</p>
                         )}
                     </div>
                     
-                    {/* DESAIN BARU: Grid Card Elegan */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 md:gap-6">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3 sm:gap-4 md:gap-6">
                         {[1, 2, 3, 4].map((num) => {
                             const desc = settings[`mission${num}Desc`];
                             if (!desc) return null; 
                             return (
-                                <div key={num} className="group bg-white dark:bg-slate-800 p-6 md:p-8 rounded-2xl border border-slate-100 dark:border-slate-700 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 relative overflow-hidden flex flex-col">
+                                <div key={num} className="group bg-white dark:bg-slate-800 p-4 sm:p-5 md:p-8 rounded-xl sm:rounded-2xl border border-slate-100 dark:border-slate-700 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 relative overflow-hidden flex flex-col">
                                     <div className="absolute top-0 left-0 w-1.5 h-full bg-emerald-100 dark:bg-slate-700 group-hover:bg-emerald-500 transition-colors duration-300"></div>
-                                    <span className="text-3xl md:text-4xl font-black text-emerald-50 dark:text-slate-700/50 mb-3 group-hover:text-emerald-100 dark:group-hover:text-slate-600 transition-colors duration-300">0{num}</span>
-                                    <p className="text-slate-700 dark:text-slate-300 text-xs md:text-sm leading-relaxed font-medium relative z-10">{desc}</p>
+                                    <div className="relative z-10 flex items-start gap-3 lg:gap-5">
+                                        <span className="mt-0.5 shrink-0 text-2xl font-black text-emerald-500/20 transition-colors duration-300 group-hover:text-emerald-500/30 dark:text-slate-700/70 dark:group-hover:text-slate-600 md:text-3xl lg:mt-0 lg:text-4xl">0{num}</span>
+                                        <p className="min-w-0 text-[13px] font-medium leading-relaxed text-slate-700 dark:text-slate-300 md:text-sm lg:text-base">{desc}</p>
+                                    </div>
                                 </div>
                             )
                         })}
@@ -260,7 +277,7 @@ export default function Home() {
           </section>
       )}
 
-      {/* 5. TIM PAKAR (REVISI AUTO-SLIDE) */}
+      {/* 5. TIM PAKAR */}
       {teams.length > 0 && (
           <section id="tim" className="py-12 md:py-20 bg-slate-900 dark:bg-slate-950 text-white px-4 md:px-12 lg:px-16 border-t border-slate-800 transition-colors duration-300">
             <div className="container mx-auto max-w-7xl">
@@ -269,27 +286,18 @@ export default function Home() {
                     <h2 className="text-4xl md:text-5xl lg:text-6xl font-black mb-2 md:mb-4"></h2>
                 </div>
                 
-                {/* Carousel Container */}
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
-                    {displayedTeams.map((member, index) => (
-                        <div key={`${member.id}-${currentTeamIndex}-${index}`} className="group relative overflow-hidden rounded-2xl md:rounded-3xl bg-slate-800 dark:bg-slate-900 aspect-[3/4] animate-[fadeIn_1s_ease-in-out]">
-                            <img src={member.img} alt={member.name} className="w-full h-full object-cover object-center group-hover:scale-110 group-hover:opacity-60 transition-all duration-700" />
+                <ContinuousMarquee label="Anggota tim Mahatma Academy" duration={teamMarqueeDuration}>
+                    {marqueeTeams.map((member, index) => (
+                        <div key={`${member.id}-${index}`} className="group relative aspect-[3/4] w-[220px] shrink-0 overflow-hidden rounded-2xl bg-slate-800 dark:bg-slate-900 sm:w-[240px] md:w-[260px] lg:w-[280px] md:rounded-3xl">
+                            <img src={member.img} alt={member.name} className="h-full w-full object-cover object-center transition-all duration-700 group-hover:scale-110 group-hover:opacity-60" />
                             <div className="absolute inset-0 bg-gradient-to-t from-slate-900 dark:from-slate-950 via-slate-900/40 to-transparent"></div>
-                            <div className="absolute bottom-0 left-0 p-2 md:p-6 transform translate-y-2 group-hover:translate-y-0 transition-all duration-300 w-full text-center">
-                                <h3 className="text-[10px] md:text-lg font-bold mb-0.5 md:mb-1 text-white leading-tight">{member.name}</h3>
-                                <p className="text-yellow-400 text-[8px] md:text-[10px] font-bold tracking-widest uppercase line-clamp-1">{member.role}</p>
+                            <div className="absolute bottom-0 left-0 w-full translate-y-2 p-3 text-center transition-all duration-300 group-hover:translate-y-0 md:p-6">
+                                <h3 className="mb-1 text-sm font-bold leading-tight text-white md:text-lg">{member.name}</h3>
+                                <p className="line-clamp-1 text-[9px] font-bold uppercase tracking-widest text-yellow-400 md:text-[10px]">{member.role}</p>
                             </div>
                         </div>
                     ))}
-                </div>
-
-                {/* Tambahkan style CSS animasi manual khusus untuk slider team */}
-                <style jsx>{`
-                    @keyframes fadeIn {
-                        from { opacity: 0.8; transform: scale(0.98); }
-                        to { opacity: 1; transform: scale(1); }
-                    }
-                `}</style>
+                </ContinuousMarquee>
 
                 <div className="mt-8 md:mt-12 text-center">
                     <Link href="/tim" className="inline-block px-8 py-3 bg-emerald-600 text-white font-bold rounded-full hover:bg-emerald-500 transition shadow-lg text-xs md:text-sm uppercase tracking-widest">See More →</Link>

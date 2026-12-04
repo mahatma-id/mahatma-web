@@ -15,7 +15,7 @@ export default function Navbar() {
   useEffect(() => {
     setMounted(true);
     const handleScroll = () => {
-      setIsScrolled(window.scrollY > 30);
+      setIsScrolled(previous => window.scrollY > (previous ? 20 : 40));
     };
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
@@ -39,6 +39,7 @@ export default function Navbar() {
 
   const isHomePage = pathname === '/';
   const isTransparent = isHomePage && !isScrolled && !isMobileMenuOpen;
+  const isFloating = isScrolled && !isMobileMenuOpen;
   const isDarkBackground = isTransparent || (mounted && resolvedTheme === 'dark');
   const logoSrc = isDarkBackground ? "/Logo Mode Gelap.png" : "/Logo Mode Terang.png";
 
@@ -118,12 +119,22 @@ export default function Navbar() {
 
   return (
     <>
-      <header className={`fixed top-0 left-0 w-full z-[100] transition-all duration-300 ${
-        isTransparent 
-          ? 'bg-transparent py-4 md:py-6' 
-          : 'bg-white/90 dark:bg-slate-950/90 backdrop-blur-md shadow-sm border-b border-slate-200/60 dark:border-slate-800/60 py-3 md:py-3.5'
+      <header className={`fixed left-0 top-0 z-[100] isolate w-full transition-transform duration-500 ease-out motion-reduce:transition-none ${
+        isFloating ? 'translate-y-2' : 'translate-y-0'
       }`}>
-        <div className="container mx-auto px-4 sm:px-6 md:px-8 lg:px-12 flex justify-between items-center max-w-7xl">
+        <div
+          aria-hidden="true"
+          className={`pointer-events-none absolute inset-0 z-0 origin-center transition-all duration-500 ease-out motion-reduce:transition-none ${
+            isFloating
+              ? 'scale-x-[0.96] scale-y-[0.8] rounded-full border border-slate-200/70 bg-white/90 shadow-lg shadow-slate-900/10 backdrop-blur-xl dark:border-slate-800 dark:bg-slate-950/90 dark:shadow-black/40'
+              : isTransparent
+                ? 'rounded-none bg-transparent'
+                : 'rounded-none border-b border-slate-200/60 bg-white/90 shadow-sm backdrop-blur-md dark:border-slate-800/60 dark:bg-slate-950/90'
+          }`}
+        />
+        <div className={`container relative z-10 mx-auto flex max-w-7xl items-center justify-between px-4 sm:px-6 md:px-8 lg:px-12 ${
+          isHomePage ? 'py-4 md:py-6' : 'py-3 md:py-3.5'
+        }`}>
           
           {/* LOGO MAHATMA ACADEMY */}
           <Link href="/" className="flex items-center gap-2 group z-50 shrink-0">

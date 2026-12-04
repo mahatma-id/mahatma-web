@@ -2,7 +2,6 @@
 import { useState, useEffect } from 'react';
 import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
-import { uploadToCloudinary } from '../utils';
 
 export default function TabFooter() {
     const [settings, setSettings] = useState({});
@@ -34,19 +33,19 @@ export default function TabFooter() {
             </div>
             <div className="p-4 bg-slate-50 rounded-xl border">
                 <h3 className="font-bold mb-4 text-orange-600 border-b pb-2 text-sm md:text-base">Lokasi & Maps</h3>
-                <div className="mb-4 bg-white p-3 border rounded-lg">
-                    <label className="text-xs font-bold block mb-2 text-slate-700">Upload Gambar Peta/Lokasi</label>
-                    <input type="file" accept="image/*" onChange={async (e) => {
-                        if(e.target.files[0]) {
-                            setLoading(true);
-                            try { const url = await uploadToCloudinary(e.target.files[0]); setSettings({...settings, mapUrl: url}); } 
-                            catch(err) { alert(err.message); } setLoading(false);
-                        }
-                    }} className="text-xs border p-2 rounded w-full" />
-                    {settings.mapUrl && <img src={settings.mapUrl} className="h-24 mt-2 object-cover rounded border p-1" alt="map"/>}
-                </div>
                 <label className="text-xs md:text-sm font-bold text-slate-700">Link Google Maps</label>
-                <input type="text" value={settings.mapLink || ''} onChange={e=>setSettings({...settings, mapLink: e.target.value})} className="w-full border p-2.5 md:p-3 rounded-lg mt-2 text-sm" />
+                <input type="text" value={settings.mapLink || ''} onChange={e=>setSettings({...settings, mapLink: e.target.value})} className="w-full border p-2.5 md:p-3 rounded-lg mt-2 mb-4 text-sm" />
+                <p className="text-xs text-slate-500 mb-3">Koordinat akan diambil dari tautan Google Maps bila tersedia. Untuk tautan singkat, masukkan koordinat lokasi secara manual.</p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label className="text-xs md:text-sm font-bold text-slate-700">Latitude</label>
+                        <input type="number" step="any" min="-90" max="90" value={settings.latitude || ''} onChange={e=>setSettings({...settings, latitude: e.target.value})} className="w-full border p-2.5 md:p-3 rounded-lg mt-2 text-sm" placeholder="-6.200000" />
+                    </div>
+                    <div>
+                        <label className="text-xs md:text-sm font-bold text-slate-700">Longitude</label>
+                        <input type="number" step="any" min="-180" max="180" value={settings.longitude || ''} onChange={e=>setSettings({...settings, longitude: e.target.value})} className="w-full border p-2.5 md:p-3 rounded-lg mt-2 text-sm" placeholder="106.816666" />
+                    </div>
+                </div>
             </div>
             <div className="p-4 bg-slate-50 rounded-xl border">
                 <h3 className="font-bold mb-4 text-orange-600 border-b pb-2 text-sm md:text-base">Media Sosial</h3>

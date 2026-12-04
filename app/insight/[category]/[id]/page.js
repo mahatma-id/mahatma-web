@@ -640,8 +640,8 @@ export default function InsightArticleDetail({ params }) {
   // Font size styling for web view
   const fontSizeClasses = {
     0: 'prose-sm text-[0.95rem] leading-[1.75]',
-    1: 'prose-base text-[1.075rem] leading-[1.85]',
-    2: 'prose-lg text-[1.2rem] leading-[1.95]'
+    1: 'prose-base text-base leading-[1.8] sm:text-[1.075rem] sm:leading-[1.85]',
+    2: 'prose-lg text-lg leading-[1.8] sm:text-[1.2rem] sm:leading-[1.95]'
   };
 
   // Reusable Full A4 Newspaper Sheet Component (210mm x 297mm Penuh untuk Preview, JPG, & PDF)
@@ -1005,6 +1005,37 @@ export default function InsightArticleDetail({ params }) {
           height: auto;
           box-shadow: 0 10px 25px -5px rgba(0,0,0,0.08);
         }
+        @media screen and (max-width: 639px) {
+          .news-article-content p {
+            margin-bottom: 1.125rem;
+          }
+          .news-article-content p.article-lead {
+            line-height: 1.75;
+          }
+          .news-article-content h2 {
+            font-size: 1.35em;
+            margin-top: 2rem;
+            margin-bottom: 0.75rem;
+          }
+          .news-article-content h3 {
+            font-size: 1.2em;
+            margin-top: 1.5rem;
+            margin-bottom: 0.625rem;
+          }
+          .news-article-content blockquote {
+            padding: 1rem;
+            margin: 1.5rem 0;
+          }
+          .news-article-content ul,
+          .news-article-content ol {
+            padding-left: 1.25rem;
+            margin-bottom: 1.125rem;
+          }
+          .news-article-content img {
+            border-radius: 0.75rem;
+            margin: 1.5rem auto;
+          }
+        }
 
         /* STRICT 1-PAGE FULL A4 (210mm x 297mm) MAGAZINE / NEWSPAPER PRINT ENGINE */
         @page {
@@ -1114,10 +1145,10 @@ export default function InsightArticleDetail({ params }) {
       <div className="screen-only-wrapper flex flex-col min-h-screen print:hidden">
         <Navbar />
 
-        <main className="flex-grow container mx-auto px-4 md:px-8 lg:px-16 pt-32 md:pt-36 pb-20 max-w-7xl">
+        <main className="flex-grow container mx-auto px-3 sm:px-4 md:px-8 lg:px-16 pt-24 md:pt-36 pb-20 max-w-7xl">
           
           {/* BREADCRUMB */}
-          <nav className="flex items-center gap-2 text-xs font-bold text-slate-400 uppercase tracking-widest mb-6 no-print overflow-x-auto whitespace-nowrap">
+          <nav className="flex items-center gap-2 text-xs font-bold text-slate-400 uppercase tracking-widest mb-4 sm:mb-6 no-print overflow-x-auto whitespace-nowrap">
             <Link href="/" className="hover:text-emerald-600 transition">Beranda</Link>
             <span>/</span>
             <Link href="/insight" className="hover:text-emerald-600 transition">Insight</Link>
@@ -1132,7 +1163,7 @@ export default function InsightArticleDetail({ params }) {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
             
             {/* MAIN ARTICLE COLUMN (8 of 12) */}
-            <article className="lg:col-span-8 bg-white dark:bg-slate-900 p-6 md:p-10 lg:p-12 rounded-3xl shadow-sm border border-slate-100 dark:border-slate-800 transition-colors duration-300">
+            <article className="lg:col-span-8 bg-white dark:bg-slate-900 p-4 sm:p-6 md:p-10 lg:p-12 rounded-2xl md:rounded-3xl shadow-sm border border-slate-100 dark:border-slate-800 transition-colors duration-300">
               
               {/* CATEGORY & DRAFT BADGE */}
               <div className="flex flex-wrap items-center gap-2 mb-4">
@@ -1154,12 +1185,12 @@ export default function InsightArticleDetail({ params }) {
               </div>
 
               {/* HEADLINE */}
-              <h1 className="text-2xl md:text-4xl lg:text-[2.6rem] font-black text-slate-900 dark:text-white leading-[1.25] tracking-tight mb-6">
+              <h1 className="text-[1.4rem] sm:text-2xl md:text-4xl lg:text-[2.6rem] font-black text-slate-900 dark:text-white leading-[1.3] md:leading-[1.25] tracking-tight mb-5 sm:mb-6">
                 {post.title}
               </h1>
 
               {/* AUTHOR BYLINE & READING CONTROLS */}
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 py-4 border-y border-slate-100 dark:border-slate-800 my-6">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 py-3 sm:py-4 border-y border-slate-100 dark:border-slate-800 my-5 sm:my-6">
                 
                 {/* Author Info */}
                 <div className="flex items-center gap-3.5">
@@ -1225,7 +1256,7 @@ export default function InsightArticleDetail({ params }) {
 
               {/* HERO FEATURED IMAGE */}
               {post.coverUrl && (
-                <figure className="mb-8 md:mb-10">
+                <figure className="mb-6 md:mb-10">
                   <div className="w-full aspect-[16/9] bg-slate-100 dark:bg-slate-800 rounded-2xl overflow-hidden shadow-sm">
                     <img 
                       src={post.coverUrl} 
