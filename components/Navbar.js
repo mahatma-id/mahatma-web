@@ -126,14 +126,14 @@ export default function Navbar() {
           aria-hidden="true"
           className={`pointer-events-none absolute inset-0 z-0 origin-center transition-all duration-500 ease-out motion-reduce:transition-none ${
             isFloating
-              ? 'scale-x-[0.96] scale-y-[0.8] rounded-full border border-slate-200/70 bg-white/90 shadow-lg shadow-slate-900/10 backdrop-blur-xl dark:border-slate-800 dark:bg-slate-950/90 dark:shadow-black/40'
+              ? 'scale-x-[0.96] scale-y-[0.8] rounded-full border border-slate-200/70 bg-white/80 shadow-lg shadow-slate-900/10 backdrop-blur-xl dark:border-slate-800 dark:bg-slate-950/80 dark:shadow-black/40'
               : isTransparent
                 ? 'rounded-none bg-transparent'
                 : 'rounded-none border-b border-slate-200/60 bg-white/90 shadow-sm backdrop-blur-md dark:border-slate-800/60 dark:bg-slate-950/90'
           }`}
         />
         <div className={`container relative z-10 mx-auto flex max-w-7xl items-center justify-between px-4 sm:px-6 md:px-8 lg:px-12 ${
-          isHomePage ? 'py-4 md:py-6' : 'py-3 md:py-3.5'
+          isHomePage ? 'py-3 md:py-4' : 'py-2.5 md:py-3'
         }`}>
           
           {/* LOGO MAHATMA ACADEMY */}
@@ -142,10 +142,10 @@ export default function Navbar() {
               <img 
                 src={logoSrc} 
                 alt="Mahatma Academy for Sustainable Education" 
-                className="h-9 sm:h-11 md:h-12 w-auto aspect-[4/1] object-contain object-left transition-transform duration-300 group-hover:scale-102" 
+                className="h-8 sm:h-9 md:h-10 w-auto aspect-[4/1] object-contain object-left transition-transform duration-300 group-hover:scale-102"
               />
             ) : (
-              <div className="h-9 sm:h-11 md:h-12 w-36 bg-slate-200/20 animate-pulse rounded"></div>
+              <div className="h-8 w-32 bg-slate-200/20 animate-pulse rounded sm:h-9 sm:w-36"></div>
             )}
           </Link>
 
@@ -157,7 +157,7 @@ export default function Navbar() {
                 <Link 
                   key={idx} 
                   href={item.href} 
-                  className={`relative px-4 py-2 rounded-full font-extrabold text-[11px] tracking-wider uppercase transition-all duration-200 ${
+                  className={`relative px-4 py-1.5 rounded-full font-extrabold text-[11px] tracking-wider uppercase transition-all duration-200 ${
                     isActive 
                       ? 'bg-emerald-600 text-white shadow-md shadow-emerald-600/30 font-black' 
                       : isTransparent
