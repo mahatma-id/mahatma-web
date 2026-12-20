@@ -124,15 +124,15 @@ export default function Navbar() {
       }`}>
         <div
           aria-hidden="true"
-          className={`pointer-events-none absolute inset-0 z-0 origin-center transition-all duration-500 ease-out motion-reduce:transition-none ${
+          className={`pointer-events-none absolute z-0 transition-all duration-500 ease-out motion-reduce:transition-none ${
             isFloating
-              ? 'scale-x-[0.96] scale-y-[0.8] rounded-full border border-slate-200/70 bg-white/80 shadow-lg shadow-slate-900/10 backdrop-blur-xl dark:border-slate-800 dark:bg-slate-950/80 dark:shadow-black/40'
+              ? 'inset-x-2 inset-y-1.5 sm:inset-x-4 md:inset-x-6 xl:inset-x-8 rounded-full border border-slate-200/70 bg-white/80 shadow-lg shadow-slate-900/10 backdrop-blur-xl dark:border-slate-800 dark:bg-slate-950/80 dark:shadow-black/40'
               : isTransparent
-                ? 'rounded-none bg-transparent'
-                : 'rounded-none border-b border-slate-200/60 bg-white/90 shadow-sm backdrop-blur-md dark:border-slate-800/60 dark:bg-slate-950/90'
+                ? 'inset-0 rounded-none bg-transparent'
+                : 'inset-0 rounded-none border-b border-slate-200/60 bg-white/90 shadow-sm backdrop-blur-md dark:border-slate-800/60 dark:bg-slate-950/90'
           }`}
         />
-        <div className={`container relative z-10 mx-auto flex max-w-7xl items-center justify-between px-4 sm:px-6 md:px-8 lg:px-12 ${
+        <div className={`container relative z-10 mx-auto flex max-w-7xl items-center justify-between transition-[padding] duration-500 ${isFloating ? 'px-5 sm:px-8 md:px-10 lg:px-14' : 'px-4 sm:px-6 md:px-8 lg:px-12'} ${
           isHomePage ? 'py-3 md:py-4' : 'py-2.5 md:py-3'
         }`}>
           
@@ -222,7 +222,7 @@ export default function Navbar() {
             <button 
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)} 
               aria-label="Menu Navigasi"
-              className={`p-2 rounded-xl border transition-all ${
+              className={`p-2 rounded-full border transition-all ${
                 isMobileMenuOpen
                   ? 'bg-emerald-600 text-white border-emerald-600 shadow-md'
                   : isTransparent

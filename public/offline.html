@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#020617" />
+  <title>Offline | Mahatma Academy</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: #020617; color: #e2e8f0;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 24px 16px; min-height: 100%; overflow-x: hidden; position: relative;
+    }
+    .glow { position: fixed; border-radius: 9999px; filter: blur(110px); pointer-events: none; z-index: 0; }
+    .glow.a { width: 26rem; height: 26rem; background: rgba(16,185,129,.22); top: -8rem; left: -8rem; }
+    .glow.b { width: 22rem; height: 22rem; background: rgba(234,179,8,.12); bottom: -8rem; right: -6rem; }
+    .wrap { position: relative; z-index: 1; width: 100%; max-width: 720px; display: flex; flex-direction: column; align-items: center; text-align: center; }
+    .brand { display: flex; align-items: center; gap: 10px; margin-bottom: 22px; }
+    .brand svg { width: 46px; height: 28px; }
+    .brand b { display: block; font-size: 16px; color: #fff; letter-spacing: .01em; }
+    .brand small { display: block; font-size: 10px; color: #94a3b8; letter-spacing: .04em; text-align: left; }
+    .pill { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 9999px;
+      border: 1px solid rgba(248,113,113,.35); background: rgba(248,113,113,.1); color: #fca5a5;
+      font-size: 10px; font-weight: 800; letter-spacing: .25em; text-transform: uppercase; margin-bottom: 14px; }
+    .pill.online { border-color: rgba(52,211,153,.4); background: rgba(52,211,153,.12); color: #6ee7b7; }
+    .dot { width: 7px; height: 7px; border-radius: 9999px; background: currentColor; animation: blink 1.2s infinite; }
+    @keyframes blink { 50% { opacity: .25; } }
+    h1 { margin: 0 0 8px; font-size: clamp(22px, 4.5vw, 34px); font-weight: 900; color: #fff; line-height: 1.15; }
+    h1 span { background: linear-gradient(90deg, #6ee7b7, #fde047); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    p.lead { margin: 0 0 22px; font-size: 14px; color: #94a3b8; line-height: 1.6; max-width: 460px; }
+    .stage { position: relative; width: 100%; padding: 6px; border-radius: 26px;
+      background: linear-gradient(135deg, rgba(16,185,129,.55), rgba(255,255,255,.06), rgba(250,204,21,.4)); box-shadow: 0 30px 60px -20px rgba(16,185,129,.35); }
+    canvas { display: block; width: 100%; height: min(58vh, 420px); border-radius: 20px; touch-action: none; cursor: pointer; }
+    .hint { margin-top: 12px; font-size: 11px; color: #64748b; }
+    .hint kbd { font-family: inherit; font-size: 10px; padding: 2px 6px; border-radius: 6px; border: 1px solid #334155; background: #0f172a; color: #cbd5e1; }
+    .btn { margin-top: 20px; display: inline-flex; align-items: center; gap: 8px; padding: 12px 22px; border-radius: 9999px; border: 0;
+      background: #059669; color: #fff; font: 800 11px/1 inherit; letter-spacing: .2em; text-transform: uppercase; cursor: pointer; transition: background .2s, transform .2s; }
+    .btn:hover { background: #10b981; transform: translateY(-1px); }
+    .btn svg { width: 15px; height: 15px; }
+    /* Mode tertanam (di dalam pop-up website) */
+    body.embed { padding: 0; background: transparent; justify-content: flex-start; }
+    body.embed .glow, body.embed .brand, body.embed .btn, body.embed h1, body.embed p.lead, body.embed .pill { display: none; }
+    body.embed .stage { padding: 0; background: none; box-shadow: none; }
+    body.embed canvas { height: 100vh; height: 100dvh; border-radius: 0; }
+    body.embed .hint { display: none; }
+  </style>
+</head>
+<body>
+  <div class="glow a"></div><div class="glow b"></div>
+  <main class="wrap">
+    <div class="brand" aria-label="Mahatma Academy">
+      <svg viewBox="0 0 60 36" fill="none" aria-hidden="true">
+        <path d="M30 18c-5-8-11-12-17-12C7 6 3 11 3 18s4 12 10 12c6 0 12-4 17-12zm0 0c5 8 11 12 17 12 6 0 10-5 10-12S53 6 47 6c-6 0-12 4-17 12z" stroke="#10b981" stroke-width="4" stroke-linecap="round"/>
+        <path d="M24 6c2-3 4-4 6-4s4 1 6 4" stroke="#eab308" stroke-width="3" stroke-linecap="round"/>
+      </svg>
+      <div><b>Mahatma Academy</b><small>for Sustainable Education</small></div>
+    </div>
+
+    <div id="status" class="pill"><span class="dot"></span><span id="status-text">Koneksi Terputus</span></div>
+    <h1>Sambil menunggu, <span>main sebentar yuk!</span></h1>
+    <p class="lead">Internet Anda sedang terputus. Halaman akan dimuat ulang otomatis begitu koneksi kembali.</p>
+
+    <div class="stage"><canvas id="mahatma-game" aria-label="Game Tangkap Ilmu"></canvas></div>
+    <p class="hint">Geser / ketuk layar, atau pakai <kbd>&larr;</kbd> <kbd>&rarr;</kbd> &middot; <kbd>Spasi</kbd> mulai &middot; <kbd>P</kbd> jeda</p>
+
+    <button class="btn" type="button" onclick="location.reload()">
+      <svg fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.58m15.36 2A8 8 0 004.58 9m0 0H9m11 11v-5h-.58m0 0a8 8 0 01-15.36-2m15.36 2H15"/></svg>
+      Coba Muat Ulang
+    </button>
+  </main>
+
+  <script>
+    (function () {
+      var embed = /[?&]embed=1/.test(location.search);
+      if (embed) document.body.classList.add('embed');
+      var pill = document.getElementById('status');
+      var text = document.getElementById('status-text');
+      var reloading = false;
+      function back() {
+        if (embed || reloading) return;
+        reloading = true; // di pop-up, website induk yang menangani
+        pill.classList.add('online'); text.textContent = 'Koneksi kembali, memuat ulang...';
+        setTimeout(function () { location.reload(); }, 1200);
+      }
+      window.addEventListener('online', back);
+      // Cadangan: periksa berkala (event "online" kadang tidak terpicu)
+      if (!embed) setInterval(function () {
+        fetch('/?ping=' + Date.now(), { method: 'HEAD', cache: 'no-store' }).then(function (r) { if (r.ok) back(); }).catch(function () {});
+      }, 8000);
+    })();
+  </script>
+  <script src="/offline-game.js"></script>
+</body>
+</html>

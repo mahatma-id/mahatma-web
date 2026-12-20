@@ -54,7 +54,10 @@ export default function TabFooter() {
                 <label className="text-xs md:text-sm font-bold text-slate-700">YouTube URL</label>
                 <input type="text" value={settings.youtube || ''} onChange={e=>setSettings({...settings, youtube: e.target.value})} className="w-full border p-2.5 md:p-3 rounded-lg mt-2 mb-3 text-sm" />
                 <label className="text-xs md:text-sm font-bold text-slate-700">Instagram URL</label>
-                <input type="text" value={settings.instagram || ''} onChange={e=>setSettings({...settings, instagram: e.target.value})} className="w-full border p-2.5 md:p-3 rounded-lg mt-2 text-sm" />
+                <input type="text" value={settings.instagram || ''} onChange={e=>setSettings({...settings, instagram: e.target.value})} className="w-full border p-2.5 md:p-3 rounded-lg mt-2 mb-3 text-sm" />
+                <label className="text-xs md:text-sm font-bold text-slate-700">TikTok URL</label>
+                <input type="text" value={settings.tiktok || ''} onChange={e=>setSettings({...settings, tiktok: e.target.value})} className="w-full border p-2.5 md:p-3 rounded-lg mt-2 text-sm" placeholder="https://www.tiktok.com/@akunmahatma" />
+                <p className="text-xs text-slate-500 mt-3">Ikon media sosial yang kosong tidak akan ditampilkan di footer.</p>
             </div>
             <button disabled={loading} className="bg-orange-600 text-white px-6 md:px-8 py-3 rounded-lg font-bold text-sm">Simpan Footer</button>
         </form>

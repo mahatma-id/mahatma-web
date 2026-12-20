@@ -5,6 +5,7 @@ import Script from "next/script";
 import FloatingWA from "@/components/FloatingWA"; 
 import { ThemeProvider } from "@/components/ThemeProvider"; 
 import CookieBanner from "@/components/CookieBanner"; // <-- 1. IMPORT COOKIE BANNER
+import OfflineSupport from "@/components/OfflineSupport";
 
 // Konfigurasi Font Merriweather
 const merriweather = Merriweather({ 
@@ -87,6 +88,9 @@ export default function RootLayout({ children }) {
             
             {/* --- TAMBAHAN TOMBOL WA MELAYANG --- */}
             <FloatingWA />
+
+            {/* --- HALAMAN OFFLINE + GAME SAAT KONEKSI TERPUTUS --- */}
+            <OfflineSupport />
         </ThemeProvider>
 
       </body>
