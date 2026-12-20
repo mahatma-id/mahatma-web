@@ -9,6 +9,8 @@ import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import ContinuousMarquee from '@/components/ContinuousMarquee';
 import { getCategorySlug } from '@/lib/insight';
+import VideoTheater from '@/components/VideoTheater';
+import { getYoutubeId } from '@/lib/youtube';
 
 export default function Home() {
   const [settings, setSettings] = useState({});
@@ -23,6 +25,7 @@ export default function Home() {
   
   const [testimonials, setTestimonials] = useState([]);
   const [faqs, setFaqs] = useState([]);
+  const [videos, setVideos] = useState([]);
   
   const [openFaq, setOpenFaq] = useState(null);
   const toggleFaq = (index) => { setOpenFaq(openFaq === index ? null : index); };
@@ -50,6 +53,15 @@ export default function Home() {
     const unsubTeams = onSnapshot(query(collection(db, "teams"), orderBy("createdAt", "asc")), snap => { setTeams(snap.docs.map(d => ({ id: d.id, ...d.data() }))); });
     const unsubTestimonials = onSnapshot(query(collection(db, "testimonials"), orderBy("createdAt", "desc")), snap => { setTestimonials(snap.docs.map(d => ({ id: d.id, ...d.data() }))); });
     const unsubFaqs = onSnapshot(query(collection(db, "faqs"), orderBy("createdAt", "asc")), snap => { setFaqs(snap.docs.map(d => ({ id: d.id, ...d.data() }))); });
+    const unsubVideos = onSnapshot(query(collection(db, "videos"), orderBy("createdAt", "desc"), limit(12)), snap => {
+        const list = snap.docs
+            .map(d => ({ id: d.id, ...d.data() }))
+            .map(v => ({ ...v, youtubeId: v.youtubeId || getYoutubeId(v.youtubeUrl) }))
+            .filter(v => v.youtubeId && !v.isHidden);
+        // Video yang ditandai "unggulan" tampil pertama di panggung utama
+        list.sort((a, b) => (b.isFeatured ? 1 : 0) - (a.isFeatured ? 1 : 0));
+        setVideos(list);
+    }, () => setVideos([]));
 
     const handleScroll = () => {
       if (window.scrollY > 50) {
@@ -62,7 +74,7 @@ export default function Home() {
     window.addEventListener('scroll', handleScroll);
 
     return () => { 
-        unsubSettings(); unsubSliders(); unsubPost(); unsubService(); unsubProducts(); unsubPartners(); unsubTeams(); unsubTestimonials(); unsubFaqs(); 
+        unsubSettings(); unsubSliders(); unsubPost(); unsubService(); unsubProducts(); unsubPartners(); unsubTeams(); unsubTestimonials(); unsubFaqs(); unsubVideos(); 
         window.removeEventListener('scroll', handleScroll);
     };
   }, []);
@@ -346,6 +358,9 @@ export default function Home() {
             </div>
         </div>
       </section>
+
+      {/* 6B. MAHATMA THEATER (VIDEO YOUTUBE) */}
+      <VideoTheater videos={videos} />
 
       {/* 7. TESTIMONI */}
       {testimonials.length > 0 && (

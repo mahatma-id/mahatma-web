@@ -97,5 +97,21 @@ export default async function sitemap() {
     console.error('Error fetching posts for sitemap:', err);
   }
 
-  return [...staticPages, ...postPages];
+  let videoPages = [];
+  try {
+    const snap = await getDocs(query(collection(db, 'videos'), orderBy('createdAt', 'desc')));
+    videoPages = snap.docs
+      .map(doc => ({ id: doc.id, ...doc.data() }))
+      .filter(v => !v.isHidden)
+      .map(v => ({
+        url: `${SITE_URL}/video/${v.id}`,
+        lastModified: v.updatedAt?.toDate ? v.updatedAt.toDate() : (v.createdAt?.toDate ? v.createdAt.toDate() : new Date()),
+        changeFrequency: 'monthly',
+        priority: 0.7,
+      }));
+  } catch (err) {
+    console.error('Error fetching videos for sitemap:', err);
+  }
+
+  return [...staticPages, ...postPages, ...videoPages];
 }

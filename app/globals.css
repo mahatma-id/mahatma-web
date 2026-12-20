@@ -50,3 +50,9 @@ input[type="number"] {
 }
 
 
+
+/* Mahatma Theater: animasi equalizer "Sedang Diputar" */
+@keyframes equalizer {
+  0%, 100% { transform: scaleY(0.3); }
+  50% { transform: scaleY(1); }
+}
